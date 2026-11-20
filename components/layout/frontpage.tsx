@@ -17,6 +17,8 @@ import * as music from "@/components/ui/music"
 import * as userInfo from "@/components/logic/userInfo"
 import * as cookie from "@/components/logic/cookie"
 
+var domLoaded: boolean = false
+
 export default function FrontPage() {
   const [game, setGame] = useState(false)
   const [draw, setDraw] = useState(false)
@@ -39,7 +41,6 @@ export default function FrontPage() {
   const [blockData, setBlockData] = useState<string[]>(getCookieValue("block", "") as string[])
   const [yourName, setYourName] = useState(getCookieValue("name", "Guest"))
   const [color, setColor] = useState(getCookieValue("color", "#000000"))
-  var domLoaded: boolean = false
 
   useEffect(() => {
     // For remembering which home page you are on
@@ -63,10 +64,21 @@ export default function FrontPage() {
       changeBg(getValue[1], getValue[0])
       setBgInput(getValue[0])
     }
+
+    getCookieValue("name", "Guest")
+    getCookieValue("color", "")
+    getCookieValue("block", "")
+    getCookieValue("btn", "")
+    getCookieValue("blur", "")
+    getCookieValue("game", "")
+    getCookieValue("music", "")
+    getCookieValue("bg", "")
+
     domLoaded = true
   }, [])
 
   function setCookieValue(name: string, value: string | boolean): void {
+    if (!domLoaded) return
     if (name === "name") {
       cookie.setCookie(name, value as string)
       setYourName(value as string)

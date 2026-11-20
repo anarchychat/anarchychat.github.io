@@ -258,3 +258,8 @@
   margin: 0px;
   padding: 0px;
 }
+
+.dm-arrow-right {
+  margin-left: 10px;
+  display: inline-block;
+}

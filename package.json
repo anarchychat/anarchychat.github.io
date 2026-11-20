@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "tsx launch-scripts/dev.ts",
+    "dev": "nodemon --exec tsx launch-scripts/dev.ts",
     "build": "next build",
-    "start": "tsx launch-scripts/prod.ts",
+    "start": "nodemon --exec tsx launch-scripts/prod.ts",
     "lint": "eslint"
   },
   "dependencies": {

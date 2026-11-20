@@ -152,10 +152,11 @@ export default function Chat({
         </form>
         <div className="chatroom-btns-list">
           <li className="chat-header">Chatrooms</li>
+          <li className="chatroom-btns">
           {chatrooms.map((chatroom, i) => (
-          <li key={i}>
             <button 
               className="hoverButton chatroom-btns" 
+              key={i}
               onClick={() => userInfo.clickChatBtn({
                 roomname: chatroom.name, 
                 setMessages: setMessages, 
@@ -165,9 +166,10 @@ export default function Chat({
               })}
             >
               {chatroom.name}
+              <div className="chat-arrow-right ti ti-arrow-right"/>
             </button>
-          </li>
           ))}
+          </li>
         </div>
       </div>
 

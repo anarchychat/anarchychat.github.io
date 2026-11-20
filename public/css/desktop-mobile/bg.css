@@ -19,7 +19,7 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 10px;
   padding: 20px;
   height: calc(100% - 30px);
 }

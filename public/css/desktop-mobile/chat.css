@@ -65,12 +65,9 @@
 }
 
 .chatroom-btns-list {
+  padding: 0px 10px 0px 10px;
   margin: 0;
   list-style: none;
-  gap: 5px;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
 }
 
 .chatroom-btns {
@@ -212,6 +209,9 @@
 .chat-header {
   font-size: 1.25rem;
   font-weight: bold;
+  padding: 1.5rem 1rem 0.5rem 1rem;
+  background-size: 200px 100%;
+  background-repeat: no-repeat;
 }
 
 .chat-username,
@@ -232,4 +232,9 @@
   width: 48px;
   height: 48px;
   border-radius: 10px;
+}
+
+.chat-arrow-right {
+  margin-left: 10px;
+  display: inline-block;
 }

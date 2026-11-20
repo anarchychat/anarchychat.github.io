@@ -237,7 +237,7 @@ export default function Music({
 
           <input
             className="url-music music-ib"
-            placeholder="Music URL" 
+            placeholder="MP3 or Spotify Link" 
             ref={musicRef}
             value={savedMusicInput}
             onChange={(e) => onMusicChange(e.target.value)}

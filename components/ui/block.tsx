@@ -17,6 +17,7 @@ export default function Block({
 }) {
   const [blockInput, setBlockInput] = useState("")
   const [unblockInput, setUnblockInput] = useState("")
+  
   function blockUser(input: string, 
     event: React.SubmitEvent<HTMLFormElement>
   ) {

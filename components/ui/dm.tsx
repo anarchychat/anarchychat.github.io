@@ -203,8 +203,8 @@ export default function Dm({
             onClick={() => setCookieValue("color", userInfo.getRandomColor())}
           />
         </form>
-        <div className="header">Your Group Chats</div>
         <div id="dm-chatroom-btns" className="dm-chatroom-btns">
+          <li className="header">Your Group Chats</li>
           <li className="chatroom-btns">
             {chatrooms.filter(username => blockInArray(username)).map((chatroom, i) => (
               <button 
@@ -214,6 +214,7 @@ export default function Dm({
                 style={{color: chatroom.color}}
               >
                 {chatroom.name}
+                <div className="dm-arrow-right ti ti-arrow-right"/>
               </button>
             ))}
           </li>							
