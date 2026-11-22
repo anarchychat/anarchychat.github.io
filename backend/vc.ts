@@ -14,7 +14,6 @@ export async function registerVc(io: Server) {
   }
 
   interface ClientToServerEvents {
-    'join-room': (a: string) => void
     'setup-join-room': (a: string, b: string, c: string, d: string) => void
 		'log': (a: string) => void
     'chatroom_amnt_log': () => void
@@ -56,13 +55,6 @@ export async function registerVc(io: Server) {
 
     socket.emit('chatroom_amnt_log', getChatroomData())
 
-    socket.on('join-room', (roomId: string) => {
-      console.log("Joining room: " + roomId)
-      socket.leave(yourRoomId)
-      yourRoomId = roomId
-      socket.join(yourRoomId)
-    })
-
     socket.on('setup-join-room', (
       roomId: string, 
       username: string, 
@@ -70,6 +62,11 @@ export async function registerVc(io: Server) {
       yourPeerId: string
     ) => {
       if (isChatroomFull(roomId)) return
+
+      console.log("Joining room: " + roomId)
+      socket.leave(yourRoomId)
+      yourRoomId = roomId
+      socket.join(yourRoomId)
 
       yourUsername = username
       yourPeerIdStr = yourPeerId

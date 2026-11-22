@@ -206,9 +206,7 @@ export default function Vc({
       }
     }
 
-    if (!chatroomBtns && !cancelon) {      
-      socketio_vc.emit('join-room', roomname)
-
+    if (!chatroomBtns && !cancelon) {
       socketio_vc.on('roomname', (
         roomname: string
       ) => {
