@@ -6,15 +6,20 @@ export async function registerVc(io: Server) {
 
   interface ServerToClientEvents {
     'user-connected': (a: string, b: string, c: string) => void
-    'user-disconnected': (a: string, b: string) => void
-    'get-id': (a: string) => void
+    'user-disconnected': (a: string) => void
     'log': (a: {username: string, color: string, peerId: string}[]) => void
+    'chatroom_amnt_log': (a: {roomname: string, amnt: number}[]) => void
+    'chatroom_amnt': (a: {roomname: string, amnt: number}) => void
+    'roomname': (a: string) => void
   }
 
   interface ClientToServerEvents {
-    'join-room': (a: string, b: string, c: string, d: string) => void
-    'get-id': () => void
-    'log': (a: {username: string, color: string, peerId: string}[]) => void
+    'join-room': (a: string) => void
+    'setup-join-room': (a: string, b: string, c: string, d: string) => void
+		'log': (a: string) => void
+    'chatroom_amnt_log': () => void
+    'remove': () => void
+    'roomname': () => void
   }
 
   interface InterServerEvents {
@@ -26,21 +31,15 @@ export async function registerVc(io: Server) {
     age: number
   }
 
-  var id = 0
+  const CHATROOM_AMNT = 10
 
   const voiceChatrooms: {
     roomname: string, 
     data: {
       username: string,
-      userId: string,
-      color: string
+      color: string,
+      peerId: string
     }[]
-  }[] = []
-
-  const ids: {
-    username: string,
-    color: string,
-    peerId: string
   }[] = []
 
   io.on('connection', (socket: Socket<
@@ -49,81 +48,173 @@ export async function registerVc(io: Server) {
     InterServerEvents,
     SocketData
   >) => {
+    var yourRoomId: string = ""
+    var yourUsername: string = ""
+    var yourPeerIdStr: string = ""
+
     console.log("VC: - connected")
-    //id++
-    //const yourId = id
-    socket.on('join-room', (
+
+    socket.emit('chatroom_amnt_log', getChatroomData())
+
+    socket.on('join-room', (roomId: string) => {
+      console.log("Joining room: " + roomId)
+      socket.leave(yourRoomId)
+      yourRoomId = roomId
+      socket.join(yourRoomId)
+    })
+
+    socket.on('setup-join-room', (
       roomId: string, 
       username: string, 
       color: string,
       yourPeerId: string
     ) => {
-      socket.join(roomId)
+      if (isChatroomFull(roomId)) return
+
+      yourUsername = username
+      yourPeerIdStr = yourPeerId
       console.log("VC: - joining: ", roomId, username)
 
       // Tell everybody your new peerjs id,
       // and they will call to you
-      socket.to(roomId).emit('user-connected', username, color, yourPeerId)
-      console.log("VC: - user-connected: ", username, " ", color, " ", yourPeerId)
+      socket.to(roomId).emit('user-connected', 
+        username,
+        color,
+        yourPeerId
+      )
+      console.log("VC: - user-connected: ", 
+        roomId,
+        username,
+        color,
+        yourPeerId
+      )
       
-      ids.push({username: username, color: color, peerId: yourPeerId})
-      console.log("VC: added user:", ids)
-
-      socket.on('disconnect', () => {
-        socket.to(roomId).emit('user-disconnected', username, yourPeerId)
-        const oldIndex = ids.findIndex(array => array.peerId === yourPeerId)
-        if (oldIndex !== -1) {
-          ids.splice(oldIndex, 1)
-          console.log("Spliced")
-        }
-        console.log("VC: - disconnect: ", username)
-      })
-
-      socket.on("log", () => {
-        const remove = ids.filter((array) => array.peerId !== yourPeerId)
-        console.log("VC: remove: ", remove)
-        socket.emit('log', remove)
-        console.log("VC: - FULL log without remove: ", ids)
+      setupChatlog(username, color, roomId, yourPeerId)
+      console.log("VC: added user:", voiceChatrooms)
+      const room = voiceChatrooms.find(array => array.roomname === roomId)
+      if (!room) {
+        console.log("VC: not found")
+        return
+      }
+      console.log("VC: room.data:", room.data)
+      console.log("VC: emit")
+      io.emit('chatroom_amnt', {
+        roomname: roomId,
+        amnt: room.data.length
       })
     })
 
-    /*
-    socket.on('get-id', () => {
-      socket.emit('get-id', yourPeerId)
+    socket.on('roomname', () => {
+      socket.emit('roomname', yourRoomId)
     })
-    */
+
+    socket.on('remove', () => {
+      removeUser(socket, yourRoomId, yourPeerIdStr)
+    })
+
+    socket.on('disconnect', () => {
+      removeUser(socket, yourRoomId, yourPeerIdStr)
+    })
+
+    socket.on("log", (chatroom: string) => {
+      console.log("VC: received log emit")
+      const room = voiceChatrooms.find(array => array.roomname === chatroom)
+
+      if (!room) {
+        socket.emit('log', [])
+        return
+      }
+
+      const remove = room.data.filter((array) => array.peerId !== yourPeerIdStr)
+      console.log("VC: remove: ", remove)
+      socket.emit('log', remove)
+      console.log("VC: - FULL log without remove: ", room.data)
+    })
   })
-}
 
-/*
-function setupChatlog(
-  username: string, 
-  message: string, 
-  color: string, 
-  roomname: string
+  function removeUser(
+    socket: Socket<
+    ClientToServerEvents,
+    ServerToClientEvents,
+    InterServerEvents,
+    SocketData
+    >,
+    yourRoomId: string,
+    yourPeerIdStr: string
 ) {
-  var room = voiceChatrooms.find(array => array.roomname === roomname)
+    socket.to(yourRoomId).emit('user-disconnected', yourPeerIdStr)
+    const room = voiceChatrooms.find(array => array.roomname === yourRoomId)
 
-  if (!room) {
-    room = { roomname, data: [] }    
-    voiceChatrooms.push(room)
+    if (!room) return
+
+    const oldIndex = room.data.findIndex(array => array.peerId === yourPeerIdStr)
+
+    if (oldIndex !== -1) {
+      room.data.splice(oldIndex, 1)
+      console.log("Spliced: ", oldIndex)
+    }
+
+    console.log("VC: - room.data.length: ", room.data.length)
+    console.log("VC: - peer to remove id: ", yourPeerIdStr)
+    console.log("VC: - room.data: ", room.data)
+    console.log("VC: removed user:", voiceChatrooms)
+
+    io.emit('chatroom_amnt', {
+      roomname: yourRoomId,
+      amnt: room.data.length
+    })
   }
 
-  room.data.push({username, message, color})
+  function isChatroomFull(
+    roomname: string
+  ) {
+    const room = voiceChatrooms.find(array => array.roomname === roomname)
 
-  if (room.data.length > chat.CHAT_LOG_LIMIT_AMNT) {
-    room.data.shift()
+    if (!room) return false
+
+    if (room.data.length > CHATROOM_AMNT) return true
+
+    return false
+  }
+
+  function setupChatlog(
+    username: string, 
+    color: string, 
+    roomname: string,
+    yourPeerId: string
+  ) {
+    var room = voiceChatrooms.find(array => array.roomname === roomname)
+
+    if (!room) {
+      room = { roomname, data: [] }    
+      voiceChatrooms.push(room)
+    }
+
+    room.data.push(
+      {
+        username: username, 
+        color: color, 
+        peerId: yourPeerId
+      }
+    )
+  }
+
+  function getChatroomData() {
+    var voiceChatroomsData: {
+      roomname: string,
+      amnt: number
+    }[] = []
+    
+    for (let i = 0; i < voiceChatrooms.length; i++) {
+      voiceChatroomsData.push({
+        roomname: voiceChatrooms[i].roomname,
+        amnt: voiceChatrooms[i].data.length
+      })
+    }
+    
+    console.log("VC: voiceChatrooms", voiceChatrooms)
+    console.log("VC: voiceChatroomsData", voiceChatroomsData)
+
+    return voiceChatroomsData
   }
 }
-
-function getChatlog(roomname: string) {
-  const room = voiceChatrooms.find(array => array.roomname === roomname)
-
-  if (room) {
-    var chatLog = room.data
-    return chatLog
-  }
-
-  return []
-}
-*/

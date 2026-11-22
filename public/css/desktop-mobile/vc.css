@@ -364,3 +364,15 @@
 .highlight-speaker {
   background-color: rgba(57, 57, 57, 0.8);
 }
+
+.vc-left {
+  margin-left: 25px;
+  place-content: center;
+  place-items: center;
+  place-self: center;
+  display: inline-flex;
+}
+
+.vc-inline {
+  display: inline-flex;
+}

@@ -8,6 +8,27 @@ export function getRandomColor(): string {
   return "#" + Math.random().toString(16).slice(2, 8).padStart(6, "0");
 }
 
+export function addChatroomsVc(options: {
+  setChatrooms: React.Dispatch<React.SetStateAction<{
+    roomname: string,
+    amnt: number
+  }[]>>
+}) {
+  for (let i = 1; i < 10; i++) {
+    console.log("num: " + i)
+    //console.log("realnum: " + k)
+    const newItem = {
+      roomname: "Chatroom " + i,
+      amnt: 0
+    }
+    options.setChatrooms((current) => [
+      ...current,
+      newItem,
+    ])
+    //console.log("chatroom: " + chatrooms)
+  }
+}
+
 export function addChatrooms(options: {
   setChatrooms: React.Dispatch<React.SetStateAction<{name: string}[]>>
 }) {

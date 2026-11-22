@@ -46,9 +46,9 @@ export function microphone(
   })
 }
 
-export function blockInArray(item: {name: string}, blockData: string[]) {
+export function blockInArray(item: {username: string}, blockData: string[]) {
   for (const blockedUsername of blockData) {
-    if (item.name === blockedUsername) {
+    if (item.username === blockedUsername) {
       console.log("VC: EQUAL")
       return false
     }
@@ -96,6 +96,9 @@ export function drawCanvasSide(
     //ctx.fillStyle = '#0a0a0f';
     //ctx.fillRect(0, 0, size.width, size.height);
     ctx.clearRect(0, 0, size.width, size.height)
+    // Add 50, 
+    // No empty space at the end of audio visualizer canvas
+    const height = size.height + 50;
 
 
     /* ORIG (Downside-up)
@@ -141,7 +144,7 @@ export function drawCanvasSide(
         */
 
         //const barHeight = currentHeight
-        const barWidth = size.height / bufferLength
+        const barWidth = height / bufferLength
         const barHeight = value / 1.5
 
         // Color gradient based on frequency
@@ -182,4 +185,15 @@ export function drawCanvasSide(
       ctx.stroke()
     })
     */
+}
+
+export function updateSpeakerIndicator(
+  index: number, 
+  isActiveSpeaker: boolean,
+  audioIndicatorRefs: HTMLDivElement[],
+  namePlateRefs: HTMLLIElement[],
+) {
+  audioIndicatorRefs[index].classList.toggle('ti-volume', isActiveSpeaker)
+  audioIndicatorRefs[index].classList.toggle('volume-indicator', isActiveSpeaker)
+  namePlateRefs[index].classList.toggle('highlight-speaker', isActiveSpeaker)
 }
