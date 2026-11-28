@@ -1,3 +1,5 @@
+let isAudioVisualizerRunning = false
+
 export function setAnalyserCanvasSize(
   analyserCanvasHolderLeft: HTMLDivElement,
   analyserCanvasHolderRight: HTMLDivElement,
@@ -14,7 +16,7 @@ export function setAnalyserCanvasSize(
   setAudioWidth(width)
   setAudioHeight(height)
 
-  // console.log("VC: ANALYSER PASS: ", width, height)
+  console.log("VC: ANALYSER PASS: ", width, height)
 }
 
 export function muteYourself(
@@ -24,6 +26,7 @@ export function muteYourself(
 ) {
   audioRefs[0].muted = true
   setMic(false)
+  isAudioVisualizerRunning = false
   stream.getAudioTracks()[0].enabled = false
 }
 
@@ -35,15 +38,28 @@ export function microphone(
   setMic(!mic)
 
   if (!mic === true) {
+    isAudioVisualizerRunning = true
     stream.then((stream: MediaStream) => {
       stream.getAudioTracks()[0].enabled = true
     })
     return
   }
 
+  isAudioVisualizerRunning = false
   stream.then((stream: MediaStream) => {
     stream.getAudioTracks()[0].enabled = false
   })
+}
+
+export function updateSpeakerIndicator(
+  index: number, 
+  isActiveSpeaker: boolean,
+  audioIndicatorRefs: HTMLDivElement[],
+  namePlateRefs: HTMLLIElement[],
+) {
+  audioIndicatorRefs[index].classList.toggle('ti-volume', isActiveSpeaker)
+  audioIndicatorRefs[index].classList.toggle('volume-indicator', isActiveSpeaker)
+  namePlateRefs[index].classList.toggle('highlight-speaker', isActiveSpeaker)
 }
 
 export function blockInArray(item: {username: string}, blockData: string[]) {
@@ -62,10 +78,6 @@ export function draw(
   dataArray: Uint8Array<ArrayBuffer>,
   analyserCanvasLeft: HTMLCanvasElement,
   analyserCanvasRight: HTMLCanvasElement,
-  analyserCanvasHolderLeft: HTMLDivElement,
-  analyserCanvasHolderRight: HTMLDivElement,
-  setAudioWidth: React.Dispatch<React.SetStateAction<number>>,
-  setAudioHeight: React.Dispatch<React.SetStateAction<number>>,
 ) {
   if (!analyserCanvasRight || 
     !analyserCanvasLeft) return
@@ -75,30 +87,140 @@ export function draw(
   const sizeRight = analyserCanvasRight
   const sizeLeft = analyserCanvasLeft
 
-  setAnalyserCanvasSize(
-    analyserCanvasHolderLeft, 
-    analyserCanvasHolderRight,
-    setAudioWidth,
-    setAudioHeight,
-  )
-
   drawCanvasSide(bufferLength, dataArray, ctxRight, sizeRight)
   drawCanvasSide(bufferLength, dataArray, ctxLeft, sizeLeft)
+}
+
+function clearAudioVisualizer(
+  analyserCanvasLeft: HTMLCanvasElement,
+  analyserCanvasRight: HTMLCanvasElement  
+) {
+  if (!analyserCanvasRight || 
+    !analyserCanvasLeft) return
+  const ctxRight = analyserCanvasRight.getContext('2d') as CanvasRenderingContext2D
+  const ctxLeft = analyserCanvasLeft.getContext('2d') as CanvasRenderingContext2D
+  if (!ctxRight || !ctxLeft) return
+  const sizeRight = analyserCanvasRight
+  const sizeLeft = analyserCanvasLeft
+
+  ctxLeft.clearRect(0, 0, sizeLeft.width, sizeLeft.height)
+  ctxRight.clearRect(0, 0, sizeRight.width, sizeRight.height)
+}
+
+export class analyserAudio {
+  private index: number
+  private bufferLength: number
+  private analyserCanvasLeft: HTMLCanvasElement
+  private analyserCanvasRight: HTMLCanvasElement
+  private VOLUME_THRESHOLD: number
+  private audioIndicatorRefs: HTMLDivElement[]
+  private namePlateRefs: HTMLLIElement[]
+  private analyserNode: AnalyserNode
+  private dataArray: Uint8Array<ArrayBuffer>
+  private isProcessAudio: boolean
+
+  public processAudio() {
+    if (!this.isProcessAudio) return
+    //console.log("VC: processAudio() analyserNode: ", this.analyserNode)
+    //console.log("VC: still running")
+    this.analyserNode.getByteFrequencyData(this.dataArray)
+
+    console.log("VC: index: ", this.index)
+
+    if (this.index === 0 && isAudioVisualizerRunning) {
+      draw(
+        this.bufferLength,
+        this.dataArray,
+        this.analyserCanvasLeft,
+        this.analyserCanvasRight,
+      )
+    } else if (this.index === 0) {
+      clearAudioVisualizer(
+        this.analyserCanvasLeft,
+        this.analyserCanvasRight
+      )
+    }
+
+    const averageVolume = this.dataArray.reduce(
+      (acc, val) => acc + val, 0
+    ) / this.bufferLength
+
+    updateSpeakerIndicator(
+      this.index, 
+      averageVolume > this.VOLUME_THRESHOLD,
+      this.audioIndicatorRefs,
+      this.namePlateRefs,
+    )
+
+    requestAnimationFrame(() => {this.processAudio()})
+  }
+
+  public constructor(
+    stream: MediaStream,
+    AUDIO_WINDOW_SIZE: number,
+    analyserCanvasLeft: HTMLCanvasElement,
+    analyserCanvasRight: HTMLCanvasElement,
+    analyserCanvasHolderLeft: HTMLDivElement,
+    analyserCanvasHolderRight: HTMLDivElement,
+    index: number,
+    setAudioWidth: React.Dispatch<React.SetStateAction<number>>,
+    setAudioHeight: React.Dispatch<React.SetStateAction<number>>,
+    VOLUME_THRESHOLD: number,
+    audioIndicatorRefs: HTMLDivElement[],
+    namePlateRefs: HTMLLIElement[]
+  ) {
+    const audioContext = new AudioContext()
+    const mediaStreamSource = audioContext.createMediaStreamSource(stream)
+    this.analyserNode = audioContext.createAnalyser()
+    this.analyserNode.fftSize = AUDIO_WINDOW_SIZE
+    mediaStreamSource.connect(this.analyserNode)
+    this.bufferLength = this.analyserNode.frequencyBinCount
+    this.dataArray = new Uint8Array(this.bufferLength)
+    this.isProcessAudio = true
+
+    this.index = index
+    this.analyserCanvasLeft = analyserCanvasLeft
+    this.analyserCanvasRight = analyserCanvasRight
+    this.VOLUME_THRESHOLD = VOLUME_THRESHOLD
+    this.audioIndicatorRefs = audioIndicatorRefs
+    this.namePlateRefs = namePlateRefs
+
+    setAnalyserCanvasSize(
+      analyserCanvasHolderLeft,
+      analyserCanvasHolderRight,
+      setAudioWidth,
+      setAudioHeight
+    )
+
+    this.processAudio()
+  }
+
+  public getAnalyserNode() {
+    //console.log("VC: RETURNING analyserNode")
+    //console.log("VC: analyserNode: ", this.analyserNode)
+    return this.analyserNode
+  }
+
+  public killProcessAudio() {
+    this.isProcessAudio = false
+  }
 }
 
 export function drawCanvasSide(
     bufferLength: number,
     dataArray: Uint8Array<ArrayBuffer>,
     ctx: CanvasRenderingContext2D, 
-    size: HTMLCanvasElement
+    size: HTMLCanvasElement,
   ) {
     // Clear the canvas
     //ctx.fillStyle = '#0a0a0f';
     //ctx.fillRect(0, 0, size.width, size.height);
+    
     ctx.clearRect(0, 0, size.width, size.height)
+    
     // Add 50, 
     // No empty space at the end of audio visualizer canvas
-    const height = size.height + 50;
+    const height = size.height + 80;
 
 
     /* ORIG (Downside-up)
@@ -127,22 +249,8 @@ export function drawCanvasSide(
       (barWidth - 1) * -1,             // W-ORIG 0.54
     */
 
-    /*
-    let currentHeight = 0; 
-    const attack = 1.0; // Instant jump
-    const decay = 0.92;  // Slow fall (adjust between 0.8 and 0.98)
-    */
-
-    /* The maximum value can be is 255 */
+    /* The maximum value can be is 256 */
     dataArray.forEach((value, i) => {
-        /*
-        if (value > currentHeight) {
-          currentHeight = value * attack;
-        } else {
-          currentHeight *= decay;
-        }
-        */
-
         //const barHeight = currentHeight
         const barWidth = height / bufferLength
         const barHeight = value / 1.5
@@ -185,15 +293,4 @@ export function drawCanvasSide(
       ctx.stroke()
     })
     */
-}
-
-export function updateSpeakerIndicator(
-  index: number, 
-  isActiveSpeaker: boolean,
-  audioIndicatorRefs: HTMLDivElement[],
-  namePlateRefs: HTMLLIElement[],
-) {
-  audioIndicatorRefs[index].classList.toggle('ti-volume', isActiveSpeaker)
-  audioIndicatorRefs[index].classList.toggle('volume-indicator', isActiveSpeaker)
-  namePlateRefs[index].classList.toggle('highlight-speaker', isActiveSpeaker)
 }

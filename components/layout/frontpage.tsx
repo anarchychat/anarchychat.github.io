@@ -16,13 +16,61 @@ import Vc from "@/components/ui/vc"
 import * as music from "@/components/ui/music"
 import * as userInfo from "@/components/logic/userInfo"
 import * as cookie from "@/components/logic/cookie"
+import * as dmIndicator from "@/components/ui/dm"
 
 var domLoaded: boolean = false
+var cancelled: boolean = false
 
 export default function FrontPage() {
+  type dmSaveArr = { 
+    user: {
+      username: string,
+      color: string,
+      id: string,
+      unreadMsgs: number,
+      lastMsg: string,
+      grey: boolean,
+    },
+    data: {
+      username: string,
+      message: string,
+      color: string,
+      id: string,
+    }[]
+  }[]
+  type dmSave = { 
+    user: {
+      username: string,
+      color: string,
+      id: string,
+      unreadMsgs: number,
+      lastMsg: string,
+      grey: boolean,
+    },
+    data: {
+      username: string,
+      message: string,
+      color: string,
+      id: string,
+    }
+  }
+  type dmIndicator = {
+    num: number,
+  }
+  type dmChatroomIndicator = {
+    peerId: string,
+    unreadMsgs: number,
+  }
+  type dmChatroomGrey = {
+    user: {
+      id: string,
+      grey: boolean,
+    }
+  }
+
   const [game, setGame] = useState(false)
   const [draw, setDraw] = useState(false)
-  const [chat, setChat] = useState(false)
+  const [chat, setChat] = useState(true)
   const [block, setBlock] = useState(false)
   const [music, setMusic] = useState(false)
   const [bg, setBg] = useState(false)
@@ -38,46 +86,54 @@ export default function FrontPage() {
   const [bgInput, setBgInput] = useState("")
   const [gameInput, setGameInput] = useState("")
   const [savedMusicInput, setSavedMusicInput] = useState("")
-  const [blockData, setBlockData] = useState<string[]>(getCookieValue("block", "") as string[])
-  const [yourName, setYourName] = useState(getCookieValue("name", "Guest"))
-  const [color, setColor] = useState(getCookieValue("color", "#000000"))
+  const [blockData, setBlockData] = useState<string[]>([])
+  const [yourName, setYourName] = useState("")
+  const [color, setColor] = useState("")
+  const [yourId, setYourId] = useState("")
+  const [peerId, setPeerId] = useState<{
+    username: string,
+    color: string,
+    id: string,
+  }>({username: "", color: "", id: ""})
+  const [openDm, setOpenDm] = useState(false)
+  const [unreadMsgs, setUnreadMsgs] = useState(0)
 
   useEffect(() => {
-    // For remembering which home page you are on
-    if (getCookieValue("btn", "")) {
-      btnHandler(getCookieValue("btn", "") as string)
-    }
-    if (getCookieValue("blur", "")) {
-      console.log("blur: ", getCookieValue("blur", "") as boolean)
+    if (!cancelled) {
+      domLoaded = true
+
+      // For remembering which home page you are on
+      if (getCookieValue("btn", "") !== "chat") {
+        btnHandler(getCookieValue("btn", "") as string)
+      }
+
       setBlur(getCookieValue("blur", "") as boolean)
-    }
-    if (getCookieValue("game", "")) {
       setGameInput(getCookieValue("game", "") as string)
-    }
-    if (getCookieValue("music", "")) {
-      console.log("MUSIC: ", getCookieValue("music", "") as string)
       setSavedMusicInput(getCookieValue("music", "") as string)
-    }
-    if (getCookieValue("bg", "")) {
-      console.log("RUNNING: ", getCookieValue("bg", ""))
+
+      // Background
       const getValue = getCookieValue("bg", "") as string[]
       changeBg(getValue[1], getValue[0])
       setBgInput(getValue[0])
+
+      setYourName(getCookieValue("name", "Guest") as string)
+      setColor(getCookieValue("color", "") as string)
+      setBlockData(getCookieValue("block", "") as string[])
+      console.log("FRONTPAGE: getCookieValue dm tab indicator: ", getCookieValue("dm-tab-indicator", 0) as number)
+      setUnreadMsgs(getCookieValue("dm-tab-indicator", 0) as number)
     }
 
-    getCookieValue("name", "Guest")
-    getCookieValue("color", "")
-    getCookieValue("block", "")
-    getCookieValue("btn", "")
-    getCookieValue("blur", "")
-    getCookieValue("game", "")
-    getCookieValue("music", "")
-    getCookieValue("bg", "")
-
-    domLoaded = true
+    return () => {
+      cancelled = true
+    }
   }, [])
 
-  function setCookieValue(name: string, value: string | boolean): void {
+  function setCookieValue(
+    name: string, 
+    value: string | boolean | any[] | dmSave | number | dmChatroomIndicator | dmChatroomGrey
+  ): 
+    void
+  {
     if (!domLoaded) return
     if (name === "name") {
       cookie.setCookie(name, value as string)
@@ -96,6 +152,85 @@ export default function FrontPage() {
       setter.push(value as string)
       console.log("blockData: ", setter)
       cookie.setCookie("block", setter)
+    }
+    if (name === "dm-clear") {
+      cookie.setCookie("dm", [])
+    }
+    if (name === "dm-indicator") {
+
+    }
+    if (name === "dm") {
+      var getData = getCookieValue("dm", "")
+      if (getData === "") {
+        getData = []
+      }
+      var newData = getData as any[]
+      var yourData: any = ""
+      const propOwn = Object.getOwnPropertyNames(value)
+
+      if (propOwn.length === 1) {
+        console.log("frontpage: grey true")
+        yourData = value as dmChatroomGrey
+        const index = newData.findIndex(curr => curr.user.id === yourData.user.id)
+          console.log("frontpage: finding grey")
+        if (index !== -1) {
+          console.log("frontpage: grey found: ", yourData.user.grey)
+          newData[index].user.grey = yourData.user.grey
+        }
+
+        console.log("FRONTPAGE: grey newData: ", newData)
+        var setData = JSON.stringify(newData)
+
+        //console.log("FRONTPAGE: setData: ", setData)
+        cookie.setCookie(name, setData)
+
+        return
+      }
+
+      console.log("frontpage: grey false")
+      yourData = value as dmSave
+      console.log("FRONTPAGE: yourData: ", yourData)
+      const index = newData.findIndex(curr => curr.user.id === yourData.user.id)
+      if (index !== -1) {
+        console.log("FRONTPAGE: index: ", index)
+        newData[index].user.unreadMsgs = yourData.user.unreadMsgs
+        newData[index].user.lastMsg = yourData.user.lastMsg
+        newData[index].user.grey = yourData.user.grey
+        newData[index].data.unshift(
+          {
+            username: yourData.data.username,
+            message: yourData.data.message,
+            color: yourData.data.color,
+            id: yourData.data.id,
+          }
+        )
+      } else {
+        console.log("FRONTPAGE: index: not found")
+        newData.push(
+          {
+            user: {
+              username: yourData.user.username,
+              color: yourData.user.color,
+              id: yourData.user.id,
+              unreadMsgs: yourData.user.unreadMsgs,
+              lastMsg: yourData.user.lastMsg,
+              grey: yourData.user.grey,
+            },
+            data: [{
+              username: yourData.data.username,
+              message: yourData.data.message,
+              color: yourData.data.color,
+              id: yourData.data.id,
+            }]
+          }
+        )
+      }
+
+      console.log("FRONTPAGE: newData: ", newData)
+      var setData = JSON.stringify(newData)
+
+      //console.log("FRONTPAGE: setData: ", setData)
+      cookie.setCookie(name, setData)
     }
     if (name === "unblock") {
       setBlockData((current) => current.filter((username) => 
@@ -154,21 +289,79 @@ export default function FrontPage() {
       setBgInput(value as string)
     }
     // End of backgrounds
+    if (name === "dm-tab-indicator") {
+      console.log("FRONTPAGE: set cookie")
+      const currentNum = getCookieValue("dm-tab-indicator", 0) as number
+
+      console.log("FRONTPAGE: parsing json: ", currentNum)
+      const added: number = currentNum + 1
+
+      const json_str_set: dmIndicator = { num: added }
+      cookie.setCookie("dm-tab-indicator", JSON.stringify(json_str_set))
+      setUnreadMsgs(added as number)
+    }
+    if (name === "dm-tab-clear-indicator") {
+      const obj: dmIndicator = { num: value as number }
+      cookie.setCookie("dm-tab-indicator", JSON.stringify(obj))
+      setUnreadMsgs(0)
+    }
+    /*
+    if (name === "dm-chatroom-indicator") {
+      var getData = getCookieValue("dm", "")
+      if (getData === "") {
+        getData = []
+      }
+      var newData = getData as any[]
+
+      // yourData is peerId
+      const yourData = value as dmChatroomIndicator
+      const index = newData.findIndex(curr => curr.user.id === yourData.peerId)
+      if (index === -1) return
+      console.log("FRONTPAGE: index: ", index)
+      newData[index].user.unreadMsgs = yourData.unreadMsgs
+
+      const setData = JSON.stringify(newData)
+
+      console.log("FRONTPAGE: setData: ", setData)
+      cookie.setCookie(name, setData)
+    }
+    */
   }
 
-  function getCookieValue(name: string, defaultValue: string | boolean): string | string[] | boolean {
+  function getCookieValue(name: string, defaultValue: string | boolean | number): 
+    string | string[] | boolean | dmSaveArr | any[] | number | dmIndicator
+  {
     console.log("name: ", name, "name-return: ", cookie.getCookie(name))
     if (cookie.getCookie(name)) {
+      if (name === "dm") {
+        var json_str_get = cookie.getCookie(name) as string
+        console.log("FRONTPAGE: json_str_get: ", json_str_get)
+
+        console.log("DM: getCookieValue", json_str_get)
+        return json_str_get
+      }
+      if (name === "dm-tab-indicator") {
+        const json_str_get = cookie.getCookie(name) as dmIndicator
+        console.log("FRONTPAGE: got cookie: ", json_str_get)
+
+        console.log("DM: getCookieValue", json_str_get.num)
+        return json_str_get.num
+      }
       return cookie.getCookie(name)
     }
     console.log("did not get any cookie data...")
     if (name === "name") {
-      console.log("name: ", defaultValue as string + userInfo.getRandomDigit())
-      setCookieValue("name", defaultValue as string + userInfo.getRandomDigit())
+      const username = defaultValue as string + userInfo.getRandomDigit()
+      console.log("name: ", username)
+      setCookieValue("name", username)
       return defaultValue as string + userInfo.getRandomDigit()
     }
+    if (name === "dm") {
+      return ""
+    }
     if (name === "color") {
-      setCookieValue("color", userInfo.getRandomColor())
+      const color = userInfo.getRandomColor()
+      setCookieValue("color", color)
       return "" + userInfo.getRandomColor()
     }
     if (name === "block") {
@@ -191,6 +384,34 @@ export default function FrontPage() {
       console.log("did not find music")
       setCookieValue("music", "")
       return ""
+    }
+    if (name === "dm-tab-indicator") {
+      console.log("FRONTPAGE: no cookie")
+      const obj: dmIndicator = { num: defaultValue as number }
+      cookie.setCookie("dm-tab-indicator", JSON.stringify(obj))
+      return 0
+    }
+    if (name === "dm-chatroom-indicator") {
+      var getData = getCookieValue("dm", "")
+      if (getData === "") {
+        getData = []
+      }
+      var newData = getData as any[]
+
+      // yourData is peerId
+      const yourData = defaultValue as string
+      const index = newData.findIndex(curr => curr.user.id === yourData)
+
+      if (index === -1) {
+        console.log("FRONTPAGE: dm-tab-indicator index: NOT FOUND")
+        console.log("FRONTPAGE: getData: ", getData)
+        console.log("FRONTPAGE: newData: ", newData)
+        console.log("FRONTPAGE: yourData: ", yourData)
+        return 0
+      }
+      console.log("FRONTPAGE: index: ", index)
+      console.log("FRONTPAGE: unreadMsgs: ", newData[index].user.unreadMsgs)
+      return newData[index].user.unreadMsgs as number
     }
     if (name === "bg") {
       setCookieValue("no-bg", "")
@@ -249,6 +470,10 @@ export default function FrontPage() {
       ["vc", vc, setVc],
     ] as const) {
       if (btn === name) {
+        if (btn === "dm") {
+          setUnreadMsgs(0)
+          setCookieValue("dm-tab-clear-indicator", 0)
+        }
         if (getValue) {
           console.log("true: " + name);
           unsetAll();
@@ -289,6 +514,7 @@ export default function FrontPage() {
               dm={dm}
               vc={vc}
               setCookieValue={setCookieValue}
+              unreadMsgs={unreadMsgs}
             />
           <div className="mid" style={{ 'gridArea': 'mid', 'zIndex': '0' }}>
             <Bg 
@@ -316,6 +542,9 @@ export default function FrontPage() {
               yourName={yourName as string}
               color={color as string}
               setCookieValue={setCookieValue}
+              yourId={yourId}
+              setPeerId={setPeerId}
+              setOpenDm={setOpenDm}
             />
             <Draw 
               draw={draw} 
@@ -344,6 +573,12 @@ export default function FrontPage() {
               yourName={yourName as string}
               color={color as string}
               setCookieValue={setCookieValue}
+              yourId={yourId}
+              setYourId={setYourId}
+              peerId={peerId}
+              openDm={openDm}
+              setOpenDm={setOpenDm}
+              getCookieValue={getCookieValue}
             />
             <Vc 
               vc={vc} 

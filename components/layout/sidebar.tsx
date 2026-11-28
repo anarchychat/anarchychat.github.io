@@ -2,7 +2,7 @@ import { useState } from "react"
 
 export default function Sidebar({
   blur, game, draw, chat, block, music,
-  bg, dm, vc, setCookieValue
+  bg, dm, vc, setCookieValue, unreadMsgs
 }: {
   blur: boolean; game: boolean;
   draw: boolean; chat: boolean;
@@ -10,6 +10,7 @@ export default function Sidebar({
   bg: boolean; dm: boolean;
   vc: boolean;
   setCookieValue: (name: string, value: string) => void;
+  unreadMsgs: number;
 }) {
   const [fs, setFs] = useState(false);
 
@@ -75,6 +76,11 @@ export default function Sidebar({
           onClick={() => setCookieValue("btn", "dm")}
         >
           <i className="ti ti-messages" />
+          {unreadMsgs !== 0 ? (
+            <div className="indicator">
+              {unreadMsgs}
+            </div>
+          ):(<></>)}
         </a>
         <a id="voicechat-page-btn"
           className="item nav-button desktop-button"

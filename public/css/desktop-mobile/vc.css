@@ -60,11 +60,16 @@
 }
 
 .voice-chatroom-btns {
-  /* padding: 1.5rem 1rem 0.5rem 1rem; */
-  padding: 0px 10px 0px 10px;
   margin: 0;
   list-style: none;
   left: 0px;
+}
+
+.voice-chatroom-btns-section {
+  display: flex;
+  flex-direction: column;
+  font-size: 18px;
+  padding: 10px 20px 10px 20px;
 }
 
 .voice-chatroom.active {

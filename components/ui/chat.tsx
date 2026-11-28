@@ -6,7 +6,15 @@ import { setCookie } from "../logic/cookie"
 var cancelled = false
 
 export default function Chat({
-  chat, blur, blockData, yourName, color, setCookieValue
+  chat, 
+  blur, 
+  blockData, 
+  yourName, 
+  color, 
+  setCookieValue, 
+  yourId,
+  setPeerId,
+  setOpenDm,
 }: {
   chat: boolean,
   blur: boolean,
@@ -14,13 +22,21 @@ export default function Chat({
   yourName: string,
   color: string,
   setCookieValue: (name: string, value: string) => void,
+  yourId: string,
+  setPeerId: React.Dispatch<React.SetStateAction<{
+    username: string,
+    color: string,
+    id: string,
+  }>>, 
+  setOpenDm: React.Dispatch<React.SetStateAction<boolean>>,
 }) {
   const [yourMessage, setYourMessage] = useState("")
   const [roomname, setRoomname] = useState("Chatroom 1")
   const [messages, setMessages] = useState<{
     username: string,
     message: string,
-    color: string
+    color: string,
+    id: string,
   }[]>([])
   const [chatrooms, setChatrooms] = useState<{
     name: string
@@ -52,12 +68,14 @@ export default function Chat({
       console.log("Socket connection error:", error.message)
     })
 
-    socketio_chat.on("new message", (username, message, color) => {
-      console.log("Receiving message1: " + username + ": " + message)
+    socketio_chat.on("new message", (username, message, color, id) => {
+      console.log("CHAT: Receiving message: " +
+         username + ": " + message + ": " + id)
       userInfo.addChatMessage({
         username: username, 
         message: message, 
         color: color,
+        id: id,
         setMessages: setMessages
       })
     })
@@ -77,6 +95,7 @@ export default function Chat({
         username: "Console", 
         message: "You've been muted, please wait",
         color: "#000000",
+        id: "Console",
         setMessages: setMessages
       })
     })
@@ -85,7 +104,8 @@ export default function Chat({
       userInfo.addChatMessage({
         username: "Console", 
         message: "Username is already being used!",
-        color: "#000000",
+        color: "white",
+        id: "Console",
         setMessages: setMessages
       })
       console.log("Username exists")
@@ -112,6 +132,13 @@ export default function Chat({
     return true
   }
 
+  function sendDm(username: string, color: string, id: string) {
+    if (id === yourId) return
+
+    setPeerId({username, color, id})
+    setOpenDm(true)
+  }
+
   return (
     <div id="chat-page" 
       className={`chat-page ${blur ? "blur" : ""} ${chat ? "active" : ""}`}
@@ -129,6 +156,7 @@ export default function Chat({
             yourMessage: yourMessage, 
             color: color,
             socketio: socketio_chat, 
+            id: yourId,
             setYourMessage: setYourMessage
           })
         }>
@@ -181,6 +209,7 @@ export default function Chat({
             yourMessage: yourMessage, 
             color: color,
             socketio: socketio_chat, 
+            id: yourId,
             setYourMessage: setYourMessage
           })}>
             <input
@@ -201,15 +230,22 @@ export default function Chat({
                 yourName: yourName, 
                 yourMessage: yourMessage,
                 color: color,
-                socketio: socketio_chat, 
+                socketio: socketio_chat,
+                id: yourId, 
                 setYourMessage: setYourMessage
               })}
             />
           </form>
           <div id="log">
             {messages.filter(username => blockInArray(username)).map((message, i) => (
-              <li key={i}>
-                <p className="chat-username" style={{color: message.color}}>{message.username}</p>
+              <li key={i} className={message.id}>
+                <p 
+                  className="chat-username" 
+                  style={{color: message.color}}
+                  onClick={() => sendDm(message.username, message.color, message.id)}
+                >
+                  {message.username}
+                </p>
                 <p className="chat-message">: {message.message}</p>
               </li>
             ))} 
@@ -220,6 +256,7 @@ export default function Chat({
             yourMessage: yourMessage, 
             color: color,
             socketio: socketio_chat, 
+            id: yourId,
             setYourMessage: setYourMessage
           })}>
             <button

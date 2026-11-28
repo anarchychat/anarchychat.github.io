@@ -45,6 +45,7 @@ export function setupChatlog(
   username: string, 
   message: string, 
   color: string, 
+  id: string,
   roomname: string
 ) {
   var room = chat.chatrooms.find(array => array.roomname === roomname)
@@ -54,7 +55,7 @@ export function setupChatlog(
     chat.chatrooms.push(room)
   }
 
-  room.data.push({username, message, color})
+  room.data.push({username, message, color, id})
 
   if (room.data.length > chat.CHAT_LOG_LIMIT_AMNT) {
     room.data.shift()

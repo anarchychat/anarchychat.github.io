@@ -50,11 +50,17 @@ export function addChatLog(options: {
     username: string
     message: string
     color: string
+    id: string
   }[]>>
 }) {
   options.data.forEach((prop: any) => {
     options.setMessages((current) => [
-      {username: prop.username, message: prop.message, color: prop.color},
+      {
+        username: prop.username, 
+        message: prop.message, 
+        color: prop.color,
+        id: prop.id,
+      },
       ...current
     ])
   })
@@ -65,13 +71,17 @@ export function handleClick(options: {
   yourMessage: string,
   color: string,
   socketio: Socket, 
+  id: string,
   setYourMessage: React.Dispatch<React.SetStateAction<string>>
 }) {
+  console.log("CHAT: yourId: ", options.id)
+  if (options.id === "") return
   if (options.yourName != "" && options.yourMessage != "") {
     options.socketio.emit("new message", 
       options.yourName, 
       options.yourMessage, 
-      options.color
+      options.color,
+      options.id,
     )
     options.setYourMessage("")
   }
@@ -83,14 +93,18 @@ export function handleSubmit(options: {
   yourMessage: string,
   color: string,
   socketio: Socket,
+  id: string,
   setYourMessage: React.Dispatch<React.SetStateAction<string>>
 }) {
+  console.log("CHAT: yourId: ", options.id)
+  if (options.id === "") return
   options.event.preventDefault()
   if (options.yourName != "" && options.yourMessage != "") {
     options.socketio.emit("new message", 
       options.yourName, 
       options.yourMessage,
-      options.color
+      options.color,
+      options.id,
     )
     options.setYourMessage("")
   }
@@ -99,17 +113,24 @@ export function handleSubmit(options: {
 export function addChatMessage(options: {
   username: string, 
   message: string,
-  color: string
+  color: string,
+  id: string
   setMessages: React.Dispatch<React.SetStateAction<{
     username: string
     message: string
     color: string
+    id: string
   }[]>>
 }) {
   console.log("Receiving message2: " + options.username +
     ": " + options.message)
   options.setMessages((current) => [
-    {username: options.username, message: options.message, color: options.color},
+    {
+      username: options.username, 
+      message: options.message, 
+      color: options.color,
+      id: options.id
+    },
     ...current
   ])
 }
@@ -120,6 +141,7 @@ export function clickChatBtn(options: {
     username: string
     message: string
     color: string
+    id: string
   }[]>>,
   setRoomname: React.Dispatch<React.SetStateAction<string>>,
   socketio: Socket,

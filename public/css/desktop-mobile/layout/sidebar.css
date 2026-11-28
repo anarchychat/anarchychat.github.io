@@ -57,3 +57,32 @@
 .button.list.opac a:hover {
   background-color: rgba(255,255,255,0.5);
 }
+
+#dm-page-btn {
+  margin: 0;
+  list-style: none;
+  left: 0px;
+  overflow: scroll;
+  position: relative;
+  height: 50px;
+  display: flex;
+  flex-direction: column;
+}
+
+.indicator {
+  border-radius: 20px;
+  min-width: 20px;
+  width: fit-content;
+  height: 20px;
+  position: absolute;
+  background-color: red;
+  right: 0px;
+  top: 0px;
+  font-size: 17px;
+  display: flex;
+  place-content: center;
+  place-items: center;
+  place-self: center;
+  font-family: "CoolveticaLT-RG";
+  padding: 5px;
+}

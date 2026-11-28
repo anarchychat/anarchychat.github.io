@@ -18,6 +18,12 @@ var copyUsers: {
   peerId: string
 }[] = []
 
+let i = 0
+
+const audioStreams = new Map()
+const audioHolder = new Map()
+var storage = {};
+
 export default function Vc({
   vc, blur, blockData, yourName, color, setCookieValue
 }: {
@@ -54,7 +60,6 @@ export default function Vc({
   const AUDIO_WINDOW_SIZE = 256
   const [audioWidth, setAudioWidth] = useState(0);
   const [audioHeight, setAudioHeight] = useState(0);
-  let audioStreams = new Map()
 
   useEffect(() =>  {
     if (!cancelled) {
@@ -294,48 +299,27 @@ export default function Vc({
       console.log("VC: audioRefs: ", audioRefs)
       console.log("VC: audioIndicatorRefs: ", audioIndicatorRefs)
 
-      const audioContext = new AudioContext()
-      const mediaStreamSource = audioContext.createMediaStreamSource(stream)
-      const analyserNode = audioContext.createAnalyser()
-      analyserNode.fftSize = AUDIO_WINDOW_SIZE
-      mediaStreamSource.connect(analyserNode)
-      const bufferLength = analyserNode.frequencyBinCount
-      const dataArray = new Uint8Array(bufferLength)
+      if (!analyserCanvasLeft.current ||
+        !analyserCanvasRight.current ||
+        !analyserCanvasHolderLeft.current ||
+        !analyserCanvasHolderRight.current ||
+        !audioIndicatorRefs.current ||
+        !namePlateRefs.current
+      ) return
 
-      function processAudio() {
-        analyserNode.getByteFrequencyData(dataArray)
-        if (!analyserCanvasLeft.current ||
-          !analyserCanvasRight.current ||
-          !analyserCanvasHolderLeft.current ||
-          !analyserCanvasHolderRight.current
-        ) return
-        
-        if (index === 0) {
-          vcData.draw(
-            bufferLength, 
-            dataArray,
-            analyserCanvasLeft.current,
-            analyserCanvasRight.current,
-            analyserCanvasHolderLeft.current,
-            analyserCanvasHolderRight.current,
-            setAudioWidth,
-            setAudioHeight,
-          )
-        }
+      const analyserAudio = new vcData.analyserAudio(
+        stream, AUDIO_WINDOW_SIZE, analyserCanvasLeft.current,
+        analyserCanvasRight.current, analyserCanvasHolderLeft.current,
+        analyserCanvasHolderRight.current, index, setAudioWidth,
+        setAudioHeight, VOLUME_THRESHOLD, audioIndicatorRefs.current,
+        namePlateRefs.current
+      )
 
-        const averageVolume = dataArray.reduce((acc, val) => acc + val, 0) / bufferLength
-        vcData.updateSpeakerIndicator(
-          index, 
-          averageVolume > VOLUME_THRESHOLD,
-          audioIndicatorRefs.current,
-          namePlateRefs.current,
-        )
+      const analyserNode = analyserAudio.getAnalyserNode()
+      //console.log("VC: vc.tsx analyserNode: ", analyserNode)
 
-        requestAnimationFrame(processAudio)
-      }
-    
-      processAudio()
-
+      audioHolder.set(index, analyserAudio)
+      console.log("VC: audioHolder: ", audioHolder)
       audioStreams.set(index, { stream, analyserNode })
     }
 
@@ -348,14 +332,19 @@ export default function Vc({
       }[]
     ) {
       const index = users.findIndex((user) => user.peerId === peerId)
-      const streamData = audioStreams.get(index.toString())
+      const streamData = audioStreams.get(index)
       if (streamData) {
         streamData.stream.getTracks().forEach(
           (track: MediaStreamTrack) => track.stop()
         );
         streamData.analyserNode.disconnect()
-        audioStreams.delete(index.toString())
+        audioStreams.delete(index)
       }
+      const audioNode = audioHolder.get(index)
+      console.log("VC: audioNode: ", index, audioNode)
+      console.log("VC: audioHolder: ", audioHolder)
+      audioNode.killProcessAudio()
+
       console.log("VC: audioRefs remove: ", audioRefs.current)
     }
 
@@ -438,6 +427,7 @@ export default function Vc({
             yourMessage: yourMessage, 
             color: color,
             socketio: socketio_vc, 
+            id: "none",
             setYourMessage: setYourMessage
           })
         }>
@@ -465,7 +455,7 @@ export default function Vc({
         </form>
         <div className="voice-chatroom-btns">
           <li className="header">Voice Chatrooms</li>
-          <li className="chatroom-btns">
+          <li className="voice-chatroom-btns-section">
             {chatrooms.map((chatroom, i) => (
               <div
                 key={i}
@@ -496,6 +486,7 @@ export default function Vc({
             yourMessage: yourMessage, 
             color: color,
             socketio: socketio_vc, 
+            id: "none",
             setYourMessage: setYourMessage
           })}>
             <button 
@@ -565,6 +556,7 @@ export default function Vc({
             yourMessage: yourMessage, 
             color: color,
             socketio: socketio_vc, 
+            id: "none",
             setYourMessage: setYourMessage
           })}>
             <button

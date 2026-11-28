@@ -19,8 +19,7 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 20px;
+  /* gap: 10px; */
   height: calc(100% - 30px);
 }
 
@@ -32,6 +31,7 @@
 .sidebars .header-bg {
   font-size: 1.25rem;
   font-weight: bold;
+  padding: 1.5rem 1rem 0.5rem 1rem;
 }
 
 .background-page {
@@ -161,7 +161,37 @@ input:checked + .toggle-slider:before {
 
 .bg-div {
   place-items: center;
-  gap: 10px;
-  padding: 8px;
+  /* gap: 10px; */
+  /* padding: 8px; */
   display: flex;
+
+  /*
+  border-radius: 5px;
+  vertical-align: middle;
+  display: inline-block;
+  user-select: none;
+  width: fit-content;
+  background-color: transparent;
+  color: white;
+  border-color: transparent;
+  border-width: 1px;
+  */
+
+  /* font-size: 18px; */
+  padding: 10px 20px 10px 20px;
+  gap: 10px;
+}
+
+.bg-list-holder {
+  overflow-x: scroll;
+  width: 100%;
+  word-break: break-all;
+  text-wrap: wrap;
+  scrollbar-color: transparent rgba(255, 255, 255, 0.05);
+  scrollbar-width: none;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 20px 10px 20px;
 }

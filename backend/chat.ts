@@ -4,13 +4,13 @@ import * as func from "./chat/func"
 
 export interface ServerToClientEvents {
   'log': (a: { username: string, message: string, color: string }[]) => void
-  'new message': (a: string, b: string, c: string) => void
+  'new message': (a: string, b: string, c: string, d: string) => void
   'username exists': () => void
   'muted': () => void
 }
 export interface ClientToServerEvents {
   'join room': (a: string) => void
-  'new message': (a: string, b: string, c: string) => void
+  'new message': (a: string, b: string, c: string, d: string) => void
 }
 export interface InterServerEvents {
   ping: () => void
@@ -26,7 +26,8 @@ export const chatrooms: {
   data: {
     username: string,
     message: string,
-    color: string
+    color: string,
+    id: string,
   }[]
 }[] = []
 export const usernames: string[] = []
@@ -84,7 +85,7 @@ export async function registerChat(io: Server) {
       socket.emit('log', func.getChatlog(roomname))
     })
 
-    socket.on('new message', (username: string, message: string, color: string) => {
+    socket.on('new message', (username: string, message: string, color: string, id: string) => {
       if (func.checkIfUsernameExists(username, yourUsername, socket)) {
         console.log("Username already exists")
         return
@@ -101,14 +102,14 @@ export async function registerChat(io: Server) {
         changeUsername(username)
       }
 
-      func.setupChatlog(username, message, color, roomname)
+      func.setupChatlog(username, message, color, id, roomname)
 
       console.log("New message received: " + 
-        roomname + ": " + username + ": " + message)
+        roomname + ": " + username + ": " + message + ": " + id)
 
       checkIfSpamming()
 
-      io.to(roomname).emit('new message', username, message, color)
+      io.to(roomname).emit('new message', username, message, color, id)
     })
 
     function changeUsername(username: string) {
