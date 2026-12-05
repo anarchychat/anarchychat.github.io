@@ -9,6 +9,17 @@ const child = spawn("./node_modules/.bin/tsx", ["backend/server.ts"], {
   env: {
     ...process.env,
     NODE_ENV: prod ? "production" : "development",
+
+//    DATABASE_MODE_ENV: "false",
+
+    DATABASE_MODE_ENV: "true",
+    DATABASE_HOST: "localhost",
+    DRAW_DATABASE_DB: "drawing",
+    DRAW_DATABASE_USER: "drawing",
+    DRAW_DATABASE_PASSWORD: "draw",
+    CHAT_DATABASE_DB: "chatting",
+    CHAT_DATABASE_USER: "chatting",
+    CHAT_DATABASE_PASSWORD: "chat",
   }
 });
 

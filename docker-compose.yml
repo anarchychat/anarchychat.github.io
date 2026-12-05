@@ -2,5 +2,53 @@ services:
   anarchychat:
     build: .
     container_name: anarchychat
+    restart: always
     ports:
-      - "0.0.0.0:2000:3000"
+      - "0.0.0.0:3000:3000"
+      - "0.0.0.0:3001:3001"
+    secrets:
+      - db-password
+    environment:
+      # change DATABASE_MODE_ENV to false if you 
+      # don't want chat logs and drawing logs
+      # to be saved
+      - DATABASE_MODE_ENV=true
+      - DATABASE_DB=database
+      - DATABASE_USER=user
+      - DATABASE_PASSWORD=/run/secrets/db-password
+      - DATABASE_HOST=db
+    cap_drop:
+      - ALL
+    networks:
+      - private
+    tmpfs:
+      - /tmp
+    read_only: true
+    depends_on:
+      - db
+
+  db:
+    image: mysql:8.0.27
+    command: '--default-authentication-plugin=mysql_native_password'
+    container_name: db
+    restart: always
+    secrets:
+      - db-password
+    volumes:
+      - ./db-data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - private
+    environment:
+      - MYSQL_DATABASE=database
+      - MYSQL_ROOT_PASSWORD_FILE=/run/secrets/db-password
+      - MYSQL_USER=user
+      - MYSQL_PASSWORD=/run/secrets/db-password
+      - MYSQL_DATABASE=database
+      - MYSQL_ROOT_HOST=db
+
+networks:
+  private:
+secrets:
+  db-password:
+    file: db/password.txt

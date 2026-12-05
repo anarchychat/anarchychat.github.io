@@ -37,9 +37,9 @@ export const bannedIps: {
   forwardedIp: string
 }[] = []
 export const spamTimeCounter: number = 3000 // milliseconds
-export const banTimeCoutner: number = 60000 // milliseconds
+export const banTimeCounter: number = 60000 // milliseconds
 
-export async function registerChat(io: Server) {
+export async function registerChat(io: Server, connection: any) {
   console.log("Starting chat.ts")
 
   io.on('connection', (socket: Socket<
@@ -77,15 +77,22 @@ export async function registerChat(io: Server) {
       }
     })
 
-    socket.on('join room', (newRoomname: string) => {
+    socket.on('join room', async (newRoomname: string) => {
       console.log("Joining room: " + newRoomname)
       socket.leave(roomname)
       roomname = newRoomname
       socket.join(roomname)
-      socket.emit('log', func.getChatlog(roomname))
+      socket.emit('log', await func.getChatlog(roomname, connection))
     })
 
-    socket.on('new message', (username: string, message: string, color: string, id: string) => {
+    socket.on('new message', async (username: string, message: string, color: string, id: string) => {
+      if (username.length > 128) return
+      if (message.length > 256) return
+      if (color.length > 64) return
+      if (id.length > 128) return
+      if (roomname === "") return
+      if (!roomname || roomname === "") return
+
       if (func.checkIfUsernameExists(username, yourUsername, socket)) {
         console.log("Username already exists")
         return
@@ -102,7 +109,7 @@ export async function registerChat(io: Server) {
         changeUsername(username)
       }
 
-      func.setupChatlog(username, message, color, id, roomname)
+      await func.setupChatlog(username, message, color, id, roomname, connection)
 
       console.log("New message received: " + 
         roomname + ": " + username + ": " + message + ": " + id)
@@ -141,7 +148,7 @@ export async function registerChat(io: Server) {
           if (find > -1) {
             bannedIps.splice(find, 1)
           }
-        }, banTimeCoutner)
+        }, banTimeCounter)
       }
     }
   })

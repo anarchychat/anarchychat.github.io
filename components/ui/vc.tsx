@@ -3,9 +3,9 @@ import { socketio_vc } from "../logic/socket"
 import * as userInfo from "../logic/userInfo"
 import * as vcData from "../logic/vcData"
 import { MediaConnection, Peer } from "peerjs"
+import { myPeer } from "../logic/peerjs"
 
 var stream: Promise<MediaStream>
-var myPeer: Peer
 var yourStream: MediaStream
 //var peerCall: MediaConnection
 
@@ -221,10 +221,6 @@ export default function Vc({
       console.log("VC: clicked chatroom")
       cancelon = true
 
-      myPeer = new Peer({
-        host: "/",
-        port: 3001
-      })
       console.log("VC: myPeer", myPeer)
       stream = navigator.mediaDevices.getUserMedia({
         video: false,
@@ -443,6 +439,7 @@ export default function Vc({
             placeholder="Name" 
             size={58}
             autoComplete="off"
+            maxLength={128}
           />
           <button
             id="voice-colorpicker-home" 

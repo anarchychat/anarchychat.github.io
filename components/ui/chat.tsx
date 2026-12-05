@@ -168,6 +168,7 @@ export default function Chat({
             placeholder="Name" 
             size={58}
             autoComplete="off"
+            maxLength={128}
           />
           <button
             id="chat-colorpicker-home" 
@@ -220,6 +221,7 @@ export default function Chat({
               placeholder="Message" 
               size={58} 
               autoComplete="off"
+              maxLength={256}
             />
             <button 
               type="submit"
@@ -237,6 +239,11 @@ export default function Chat({
             />
           </form>
           <div id="log">
+            {messages.length === 0 ? (
+              <li className="start-new-drawing">
+                Console: Be the first to send a message!
+              </li>
+            ):(<></>)}
             {messages.filter(username => blockInArray(username)).map((message, i) => (
               <li key={i} className={message.id}>
                 <p 
@@ -272,6 +279,7 @@ export default function Chat({
               placeholder="Name" 
               size={58}
               autoComplete="off"
+              maxLength={128}
             />
             <button
               id="colorpicker" 

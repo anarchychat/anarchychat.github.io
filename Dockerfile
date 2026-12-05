@@ -14,7 +14,13 @@ ENV NODE_ENV=production
 
 RUN git clone https://github.com/anarchychat/anarchychat.github.io .
 
-RUN npm ci --include=dev
+# If you want to use your local clone, #
+# comment above line and uncomment     #
+# below line                           #
+
+#COPY ./ /app/
+
+RUN npm ci
 RUN npm run build
 RUN npm prune --omit=dev
 
@@ -28,6 +34,25 @@ RUN set -eu; \
     mkdir -p /rootfs/tmp; \
     chmod 1777 /rootfs/tmp; \
     cp -a /etc/ssl/cert.pem /rootfs/etc/ssl/cert.pem
+
+# Setting environment variables through docker
+# work, even without any shells available
+
+# If you need busybox shell
+#RUN mkdir -p /rootfs/bin; \
+#    cp -a /bin/busybox /rootfs/bin/busybox; \
+#    cp -L /bin/sh /rootfs/bin/sh
+
+# If you need ALL busybox applets
+#RUN cp -L /bin/* /rootfs/bin/
+
+# If you need all of usr
+#RUN mkdir -p /rootfs/usr/bin; \
+#    cp -a /usr/bin /rootfs/usr/
+
+# If you need all of etc
+#RUN mkdir -p /rootfs/etc; \
+#    cp -a /etc /rootfs/
 
 FROM scratch AS app
 

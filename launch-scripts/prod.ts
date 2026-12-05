@@ -9,6 +9,7 @@ const child = spawn("./node_modules/.bin/tsx", ["backend/server.ts"], {
   env: {
     ...process.env,
     NODE_ENV: prod ? "production" : "development",
+    DATABASE_MODE_ENV: "false",
   }
 });
 

@@ -58,6 +58,8 @@ export async function registerDm(io: Server) {
 		})
 
 		socket.on('username', (username: string, color: string) => {
+      if (username.length > 128) return
+
 			console.log("DM: Changed username: ", username, " ", color)
 			yourUsername = username
 			yourColor = color
@@ -90,6 +92,9 @@ export async function registerDm(io: Server) {
 			color: string, 
 			id: string
 		) => {
+      if (message.length > 256) return
+      if (username.length > 128) return
+
 			console.log("DM: new message: ", username, message, color, id)
 			const sockets = await io.in(peerId).fetchSockets()
 

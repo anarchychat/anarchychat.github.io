@@ -476,6 +476,7 @@ export default function Dm({
             placeholder="Name" 
             size={58}
             autoComplete="off"
+            maxLength={128}
           />
           <button
             id="dm-colorpicker-home" 
@@ -574,7 +575,8 @@ export default function Dm({
               id="dm-msg" 
               placeholder="Message" 
               size={58} 
-            autoComplete="off"
+              autoComplete="off"
+              maxLength={256}
             />
             <button 
               type="submit"

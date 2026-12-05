@@ -264,6 +264,7 @@ export default function Draw({
               placeholder="Name" 
               size={58}
               autoComplete="off"
+              maxLength={128}
             />
             <button
               id="home-draw-colorpicker" 
@@ -280,6 +281,11 @@ export default function Draw({
             Drawings
           </div>
           <div className="hold-list">
+            {drawings.length === 0 ? (
+              <li className="start-new-drawing">
+                Be the first to send a drawing!
+              </li>
+            ):(<></>)}
             {drawings.filter(username => blockInArray(username)).map((drawing, i) => (
               <li key={i} className="drawing-landscape">
                 <p style={{color: drawing.color}}>

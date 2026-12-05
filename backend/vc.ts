@@ -53,6 +53,7 @@ export async function registerVc(io: Server) {
 
     console.log("VC: - connected")
 
+    // Give the number of users connected in each chatroom
     socket.emit('chatroom_amnt_log', getChatroomData())
 
     socket.on('setup-join-room', (
@@ -61,6 +62,8 @@ export async function registerVc(io: Server) {
       color: string,
       yourPeerId: string
     ) => {
+      if (username.length > 128) return
+
       if (isChatroomFull(roomId)) return
 
       console.log("Joining room: " + roomId)
