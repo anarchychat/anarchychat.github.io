@@ -4,9 +4,15 @@
 data/*.db
 data/*.db-shm
 data/*.db-wal
+db-data
+db-data/
+db-data/*
 
 # dependencies
 /node_modules
+node_modules
+node_modules/
+node_modules/*
 /.pnp
 .pnp.*
 .yarn/*

@@ -4,19 +4,16 @@ services:
     container_name: anarchychat
     restart: always
     ports:
-      - "0.0.0.0:3000:3000"
-      - "0.0.0.0:3001:3001"
+      - "0.0.0.0:3000:3000" # Web UI
+      - "0.0.0.0:3001:3001" # Peer Connection
     secrets:
-      - db-password
+      - draw-password # Make ./db/draw-password.txt yourself
+      - chat-password # Make ./db/chat-password.txt yourself
     environment:
       # change DATABASE_MODE_ENV to false if you 
       # don't want chat logs and drawing logs
       # to be saved
       - DATABASE_MODE_ENV=true
-      - DATABASE_DB=database
-      - DATABASE_USER=user
-      - DATABASE_PASSWORD=/run/secrets/db-password
-      - DATABASE_HOST=db
     cap_drop:
       - ALL
     networks:
@@ -33,22 +30,33 @@ services:
     container_name: db
     restart: always
     secrets:
-      - db-password
+      - root-password # Make ./db/root-password.txt yourself
+      - draw-password # Make ./db/draw-password.txt yourself
+      - chat-password # Make ./db/chat-password.txt yourself
     volumes:
       - ./db-data:/var/lib/mysql
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./docker/docker-entrypoint.sh:/docker-entrypoint.sh:ro
     networks:
       - private
     environment:
-      - MYSQL_DATABASE=database
-      - MYSQL_ROOT_PASSWORD_FILE=/run/secrets/db-password
-      - MYSQL_USER=user
-      - MYSQL_PASSWORD=/run/secrets/db-password
-      - MYSQL_DATABASE=database
-      - MYSQL_ROOT_HOST=db
+      - MYSQL_ROOT_HOST=localhost
+      - MYSQL_ROOT_PASSWORD_FILE=/run/secrets/root-password
+      - MYSQL_ALLOW_EMPTY_PASSWORD=no
+    entrypoint:
+      /bin/bash -c "
+        /docker-entrypoint.sh;
+        /usr/local/bin/docker-entrypoint.sh --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+      "
+    ports:
+      - "3306:3306"
+      - "33060:33060"
 
 networks:
   private:
 secrets:
-  db-password:
-    file: db/password.txt
+  root-password:
+    file: db/root-password.txt
+  draw-password:
+    file: db/draw-password.txt
+  chat-password:
+    file: db/chat-password.txt

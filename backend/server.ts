@@ -20,11 +20,11 @@ async function main() {
   const httpServer = createServer((req, res) => {
     handle(req, res)
   })
-  const socketOptions = {  
-    transports: ["websocket" as const],  
-    cors: {    
-      origin: "*",    
-      methods: ["GET", "POST"],  
+  const socketOptions = {
+    transports: ["websocket" as const],
+    cors: {
+      origin: "*",
+      methods: ["GET", "POST"],
     },
   }
   // opts, callback
@@ -33,20 +33,20 @@ async function main() {
     path: "/",
   })
   console.log("PeerServer: ", PeerServer)
-  const io_chat = new Server(httpServer, {  
-    ...socketOptions,  
+  const io_chat = new Server(httpServer, {
+    ...socketOptions,
     path: "/socketio_chat/",
   })
-  const io_draw = new Server(httpServer, {  
-    ...socketOptions,  
+  const io_draw = new Server(httpServer, {
+    ...socketOptions,
     path: "/socketio_draw/",
   })
-  const io_dm = new Server(httpServer, {  
-    ...socketOptions,  
+  const io_dm = new Server(httpServer, {
+    ...socketOptions,
     path: "/socketio_dm/",
   })
-  const io_vc = new Server(httpServer, {  
-    ...socketOptions,  
+  const io_vc = new Server(httpServer, {
+    ...socketOptions,
     path: "/socketio_vc/",
   })
   const connectionDraw = await databaseSetup(
@@ -68,7 +68,7 @@ async function main() {
   async function start() {
     await app.prepare().then(() => {
       httpServer.listen(port, hostname)
-      
+
       console.log(
         `> Server listening at http://${hostname}:${port} as ${
           dev ? 'development' : process.env.NODE_ENV
@@ -77,7 +77,7 @@ async function main() {
     })
   }
 
-  start().catch((error) => {  
+  start().catch((error) => {
     console.error("Failed to start server:", error)
     process.exit(1)
   })
@@ -88,13 +88,13 @@ async function databaseSetup(
   username: string,
   password: string,
 ) {
-  const databaseMode = process.env.DATABASE_MODE_ENV 
+  const databaseMode = process.env.DATABASE_MODE_ENV
   if (databaseMode === "false") return false
 
 //  const host = process.env.DATABASE_HOST
 //  const database = process.env.DATABASE_DB
 //  const username = process.env.DATABASE_USER
-//  const password = process.env.DATABASE_PASSWORD 
+//  const password = process.env.DATABASE_PASSWORD
 
   console.log("username: ", username, " password: ", password)
 
