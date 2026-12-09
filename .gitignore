@@ -7,6 +7,20 @@ data/*.db-wal
 db-data
 db-data/
 db-data/*
+docker/data/*.db
+docker/data/*.db-shm
+docker/data/*.db-wal
+docker/db-data
+docker/db-data/
+docker/db-data/*
+docker/db
+docker/db/
+docker/db/*
+
+# dev
+dev
+dev/
+dev/*
 
 # dependencies
 /node_modules

@@ -2,6 +2,7 @@ import type { Socket } from "socket.io-client"
 import { io } from "socket.io-client"
 
 const prod = process.env.NODE_ENV === 'production'
+//const prod = false
 export var domain = ""
 var http = ""
 

@@ -9,7 +9,8 @@ const child = spawn("./node_modules/.bin/tsx", ["backend/server.ts"], {
   env: {
     ...process.env,
     NODE_ENV: prod ? "production" : "development",
-    DATABASE_MODE_ENV: "false",
+    DOCKER_ENV: "false",
+//    DATABASE_MODE_ENV: "false",
 
 /* Below is for development purposes */
 
@@ -17,16 +18,16 @@ const child = spawn("./node_modules/.bin/tsx", ["backend/server.ts"], {
 /* Do @/db/draw-password.txt as draw */
 /* Do @/db/chat-password.txt as chat */
 
-/*
+
     DATABASE_MODE_ENV: "true",
-    DATABASE_HOST: "localhost",
+    HOSTNAME: "localhost",
     DRAW_DATABASE_DB: "drawing",
     DRAW_DATABASE_USER: "drawing",
     DRAW_DATABASE_PASSWORD: "draw",
     CHAT_DATABASE_DB: "chatting",
     CHAT_DATABASE_USER: "chatting",
     CHAT_DATABASE_PASSWORD: "chat",
-*/
+
   }
 });
 

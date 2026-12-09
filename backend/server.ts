@@ -6,14 +6,29 @@ import { registerDraw } from "./draw"
 import { registerDm } from "./dm"
 import { registerVc } from "./vc"
 import { PeerServer } from "peer"
+import * as fs from 'fs'
+import * as readline from 'readline'
 const mysql = require('mysql2/promise')
 
 main()
 
+async function getFirstLine(pathToFile: string): Promise<string> {
+  const readable = fs.createReadStream(pathToFile);
+  const reader = readline.createInterface({ input: readable });
+  const line = await new Promise((resolve) => {
+    reader.on('line', (line) => {
+      reader.close();
+      resolve(line);
+    });
+  });
+  readable.close();
+  return line as string;
+}
+
 async function main() {
   var hostname = "0.0.0.0"
   const dev = process.env.NODE_ENV !== "production"
-  if (dev) hostname = "127.0.0.1"
+  if (dev) hostname = "0.0.0.0"
   const port = 3000
   const app = next({ dev, hostname, port })
   const handle = app.getRequestHandler()
@@ -49,15 +64,31 @@ async function main() {
     ...socketOptions,
     path: "/socketio_vc/",
   })
+
+  var drawPass = ""
+  var chatPass = ""
+
+  if (process.env.DOCKER_ENV === "false") {
+    if (!process.env.DRAW_DATABASE_PASSWORD) return
+    if (!process.env.CHAT_DATABASE_PASSWORD) return
+    drawPass = process.env.DRAW_DATABASE_PASSWORD
+    chatPass = process.env.CHAT_DATABASE_PASSWORD
+  } else {
+    drawPass = await getFirstLine('/run/secrets/draw-password')
+    chatPass = await getFirstLine('/run/secrets/chat-password')
+  }
+
   const connectionDraw = await databaseSetup(
+    process.env.HOSTNAME as string,
     process.env.DRAW_DATABASE_DB as string,
     process.env.DRAW_DATABASE_USER as string,
-    process.env.DRAW_DATABASE_PASSWORD as string
+    drawPass
   )
   const connectionChat = await databaseSetup(
+    process.env.HOSTNAME as string,
     process.env.CHAT_DATABASE_DB as string,
     process.env.CHAT_DATABASE_USER as string,
-    process.env.CHAT_DATABASE_PASSWORD as string
+    chatPass
   )
 
   registerChat(io_chat, connectionChat)
@@ -84,27 +115,32 @@ async function main() {
 }
 
 async function databaseSetup(
+  host: string,
   database: string,
   username: string,
   password: string,
 ) {
-  const databaseMode = process.env.DATABASE_MODE_ENV
-  if (databaseMode === "false") return false
+  try {
+    const databaseMode = process.env.DATABASE_MODE_ENV
+    if (databaseMode === "false") return false
 
-//  const host = process.env.DATABASE_HOST
-//  const database = process.env.DATABASE_DB
-//  const username = process.env.DATABASE_USER
-//  const password = process.env.DATABASE_PASSWORD
+    console.log(
+      "database: ", database,
+      " username: ", username,
+      " password: ", password
+    )
 
-  console.log("username: ", username, " password: ", password)
+    const connection = await mysql.createConnection({
+        host: host,              // default host for mysql
+        port: 3306,              // default port for mysql is 3306
+        database: database,      // database from which we want to connect our node application
+        user: username,          // username of the mysql connection
+        password: password       // password of the mysql connection
+    })
 
-  const connection = await mysql.createConnection({
-      // host: host,     // host for connection
-      port: 3306,            // default port for mysql is 3306
-      database: database,      // database from which we want to connect our node application
-      user: username,          // username of the mysql connection
-      password: password       // password of the mysql connection
-  })
-
-  return connection
+    //console.log(connection)
+    return connection
+  } catch (err) {
+    console.log(err)
+  }
 }

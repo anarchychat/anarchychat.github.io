@@ -182,7 +182,7 @@ async function getChatlogDatabase(
         username varchar(255) NOT NULL,
         message varchar(255) NOT NULL,
         color varchar(255) NOT NULL,
-        id int NOT NULL
+        id varchar(255) NOT NULL
       );`
     )
 
