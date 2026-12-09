@@ -7,18 +7,17 @@ RUN apk add --no-cache \
     pkgconf \
     python3 \
     ca-certificates \
+#    nano \
     git
 
 WORKDIR /app
 ENV NODE_ENV=production
 
-RUN git clone https://github.com/anarchychat/anarchychat.github.io .
+#RUN ls
 
-# If you want to use your local clone, #
-# comment above line and uncomment     #
-# below line                           #
+COPY ./ /app/
 
-#COPY ./ /app/
+#RUN ls /app
 
 RUN npm ci
 RUN npm run build
@@ -54,6 +53,10 @@ RUN set -eu; \
 #RUN mkdir -p /rootfs/etc; \
 #    cp -a /etc /rootfs/
 
+# If you need all of sbin
+#RUN mkdir -p /rootfs/usr/sbin; \
+#    cp -a /usr/sbin /rootfs/usr
+
 FROM scratch AS app
 
 COPY --from=build /rootfs/ /
@@ -62,7 +65,11 @@ COPY --from=build --chown=10001:10001 /app /app
 
 ENV NODE_ENV=production \
     DOCKER_ENV=true \
-    HOSTNAME=0.0.0.0 \
+    HOSTNAME=db \
+    DRAW_DATABASE_DB=drawing \
+    DRAW_DATABASE_USER=drawing \
+    CHAT_DATABASE_DB=chatting \
+    CHAT_DATABASE_USER=chatting \
     PORT=3000
 
 USER 10001:10001

@@ -1,7 +1,7 @@
 import { Peer } from "peerjs"
 
-//const prod = process.env.NODE_ENV === 'production'
-const prod = false
+const prod = process.env.NODE_ENV === 'production'
+//const prod = false
 var host: string = "localhost"
 var port: number = 3001
 var secure: boolean = false

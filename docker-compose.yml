@@ -1,14 +1,14 @@
 services:
-  anarchychat:
-    build: .
-    container_name: anarchychat
+  app:
+    build: ./
+    container_name: app
     restart: always
     ports:
       - "0.0.0.0:3000:3000" # Web UI
       - "0.0.0.0:3001:3001" # Peer Connection
     secrets:
-      - draw-password # Make ./db/draw-password.txt yourself
-      - chat-password # Make ./db/chat-password.txt yourself
+      - draw-password # Make ./docker/db/draw-password.txt yourself
+      - chat-password # Make ./docker/db/chat-password.txt yourself
     environment:
       # change DATABASE_MODE_ENV to false if you 
       # don't want chat logs and drawing logs
@@ -30,11 +30,11 @@ services:
     container_name: db
     restart: always
     secrets:
-      - root-password # Make ./db/root-password.txt yourself
-      - draw-password # Make ./db/draw-password.txt yourself
-      - chat-password # Make ./db/chat-password.txt yourself
+      - root-password # Make ./docker/db/root-password.txt yourself
+      - draw-password # Make ./docker/db/draw-password.txt yourself
+      - chat-password # Make ./docker/db/chat-password.txt yourself
     volumes:
-      - ./db-data:/var/lib/mysql
+      - ./docker/db-data:/var/lib/mysql
       - ./docker/docker-entrypoint.sh:/docker-entrypoint.sh:ro
     networks:
       - private
@@ -47,16 +47,13 @@ services:
         /docker-entrypoint.sh;
         /usr/local/bin/docker-entrypoint.sh --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
       "
-    ports:
-      - "3306:3306"
-      - "33060:33060"
 
 networks:
   private:
 secrets:
   root-password:
-    file: db/root-password.txt
+    file: docker/db/root-password.txt
   draw-password:
-    file: db/draw-password.txt
+    file: docker/db/draw-password.txt
   chat-password:
-    file: db/chat-password.txt
+    file: docker/db/chat-password.txt
