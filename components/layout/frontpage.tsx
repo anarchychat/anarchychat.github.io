@@ -70,7 +70,7 @@ export default function FrontPage() {
 
   const [game, setGame] = useState(false)
   const [draw, setDraw] = useState(false)
-  const [chat, setChat] = useState(true)
+  const [chat, setChat] = useState(false)
   const [block, setBlock] = useState(false)
   const [music, setMusic] = useState(false)
   const [bg, setBg] = useState(false)
@@ -101,6 +101,9 @@ export default function FrontPage() {
   useEffect(() => {
     if (!cancelled) {
       domLoaded = true
+
+      // For new users, open chat
+      setChat(true)
 
       // For remembering which home page you are on
       if (getCookieValue("btn", "") !== "chat") {
