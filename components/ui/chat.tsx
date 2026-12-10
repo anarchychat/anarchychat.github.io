@@ -162,7 +162,7 @@ export default function Chat({
         }>
           <input
             value={yourName}
-            onChange={(e) => setCookieValue("name", e.target.value)} 
+            onChange={function(e) { e.preventDefault(); setCookieValue("name", e.target.value) } } 
             type="text" 
             id="chat-nme" 
             placeholder="Name" 
@@ -176,7 +176,7 @@ export default function Chat({
             style={{
               color: color,
             }}
-            onClick={() => setCookieValue("color", userInfo.getRandomColor())}
+            onClick={function(e) { e.preventDefault(); setCookieValue("color", userInfo.getRandomColor()) } }
           />
         </form>
         <div className="chatroom-btns-list">
@@ -215,7 +215,7 @@ export default function Chat({
           })}>
             <input
               value={yourMessage}
-              onChange={(e) => setYourMessage(e.target.value)}
+              onChange={function(e) {e.preventDefault(); setYourMessage(e.target.value) } }
               type="text" 
               id="msg" 
               placeholder="Message" 
@@ -228,14 +228,17 @@ export default function Chat({
               id="send"
               value="Send"
               className="ti ti-send"
-              onClick={() => userInfo.handleClick({
-                yourName: yourName, 
-                yourMessage: yourMessage,
-                color: color,
-                socketio: socketio_chat,
-                id: yourId, 
-                setYourMessage: setYourMessage
-              })}
+              onClick={function(e) {
+                e.preventDefault();
+                userInfo.handleClick({
+                  yourName: yourName, 
+                  yourMessage: yourMessage,
+                  color: color,
+                  socketio: socketio_chat,
+                  id: yourId, 
+                  setYourMessage: setYourMessage
+                })
+              }}
             />
           </form>
           <div id="log">
@@ -269,11 +272,11 @@ export default function Chat({
             <button
               id="backarrow" 
               className="ti ti-logout backarrow hoverButton"
-              onClick={() => setChatroomBtns(true)}
+              onClick={function(e) { e.preventDefault(); setChatroomBtns(true) } }
             />
             <input
               value={yourName}
-              onChange={(e) => setCookieValue("name", e.target.value)} 
+              onChange={function(e) { e.preventDefault(); setCookieValue("name", e.target.value) } } 
               type="text" 
               id="nme" 
               placeholder="Name" 
@@ -287,7 +290,7 @@ export default function Chat({
               style={{
                 color: color,
               }}
-              onClick={() => setCookieValue("color", userInfo.getRandomColor())}
+              onClick={function(e) { e.preventDefault(); setCookieValue("color", userInfo.getRandomColor()) } }
             />
           </form>
         </div>
