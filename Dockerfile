@@ -19,6 +19,8 @@ COPY ./ /app/
 
 #RUN ls /app
 
+#RUN git clone https://github.com/anarchychat/anarchychat.github.io .
+
 RUN npm ci
 RUN npm run build
 RUN npm prune --omit=dev
