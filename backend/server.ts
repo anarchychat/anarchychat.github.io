@@ -130,12 +130,15 @@ async function databaseSetup(
       " password: ", password
     )
 
-    const connection = await mysql.createConnection({
+    const connection = await mysql.createPool({
         host: host,              // default host for mysql
         port: 3306,              // default port for mysql is 3306
         database: database,      // database from which we want to connect our node application
         user: username,          // username of the mysql connection
-        password: password       // password of the mysql connection
+        password: password,       // password of the mysql connection
+        waitForConnections: true,
+        connectionLimit: 10,
+        queueLimit: 0
     })
 
     //console.log(connection)

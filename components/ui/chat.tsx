@@ -48,6 +48,7 @@ export default function Chat({
   useEffect(() =>  {
     if (!cancelled) {
       userInfo.addChatrooms({setChatrooms: setChatrooms})
+      socketio_chat.emit("join room", roomname)
     }
 
     // Properly make client disconnect on page refresh 
@@ -61,7 +62,7 @@ export default function Chat({
     socketio_chat.on("connect", () => {
       console.log("CHAT Client connected:", socketio_chat.id)
       console.log("CHAT Client room: " + roomname)
-      socketio_chat.emit("join room", roomname)
+      //socketio_chat.emit("join room", roomname)
     })
 
     socketio_chat.on("connect_error", (error) => {
