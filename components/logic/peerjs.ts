@@ -8,12 +8,12 @@ var secure: boolean = false
 
 if (!prod) {
   console.log("PEERJS: Development Mode")
-  host = "localhost"
+  host = window.location.hostname
   port = 3001
   secure = false
 } else {
   console.log("PEERJS: Production Mode")
-  host = "peer.anarchychats.com"
+  host = "peer." + window.location.host
   port = 443
   secure = true
 }
