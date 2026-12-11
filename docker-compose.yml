@@ -1,7 +1,7 @@
 services:
-  app:
+  sapp:
     build: ./
-    container_name: app
+    container_name: sapp
     restart: always
     ports:
       - "0.0.0.0:3000:3000" # Web UI
@@ -14,6 +14,7 @@ services:
       # don't want chat logs and drawing logs
       # to be saved
       - DATABASE_MODE_ENV=true
+      - HOSTNAME='sdb'
     cap_drop:
       - ALL
     networks:
@@ -24,10 +25,10 @@ services:
     depends_on:
       - db
 
-  db:
+  sdb:
     image: mysql:8.0.27
     command: '--default-authentication-plugin=mysql_native_password'
-    container_name: db
+    container_name: sdb
     restart: always
     secrets:
       - root-password # Make ./docker/db/root-password.txt yourself
