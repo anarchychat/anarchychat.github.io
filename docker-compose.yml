@@ -1,6 +1,8 @@
 services:
   sapp:
     build: ./
+    logging:
+      driver: none # Disable container logging
     container_name: sapp
     restart: always
     ports:
