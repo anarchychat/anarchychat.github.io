@@ -36,6 +36,7 @@ async function main() {
     handle(req, res)
   })
   const socketOptions = {
+    rememberTransport: false,
     transports: ["websocket" as const],
     cors: {
       origin: "*",
