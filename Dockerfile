@@ -15,11 +15,11 @@ ENV NODE_ENV=production
 
 #RUN ls
 
-COPY ./ /app/
+#COPY ./ /app/
 
 #RUN ls /app
 
-#RUN git clone https://github.com/anarchychat/anarchychat.github.io .
+RUN git clone -b staging --single-branch https://github.com/anarchychat/anarchychat.github.io .
 
 RUN npm ci
 RUN npm run build
