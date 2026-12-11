@@ -616,7 +616,8 @@ export default function Dm({
                 <p className="dm-username" style={{color: message.color}}>
                   {message.username}
                 </p>
-                <p className="dm-message">: {message.message}</p>
+                <p className="dm-message">:&nbsp;</p>
+                <p className="dm-message">{message.message}</p>
               </li>
             ))} 
           </div>
