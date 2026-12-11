@@ -16,7 +16,7 @@ services:
       # don't want chat logs and drawing logs
       # to be saved
       - DATABASE_MODE_ENV=true
-      - HOSTNAME='sdb'
+      - HOSTNAME=sdb
     cap_drop:
       - ALL
     networks:
