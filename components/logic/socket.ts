@@ -13,7 +13,7 @@ if (!prod) {
 } else {
   console.log("Production Mode")
   domain = window.location.host
-  http = "http"
+  http = "https"
 }
   
 console.log(domain)
