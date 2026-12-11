@@ -1,6 +1,8 @@
 services:
   app:
     build: ./
+    logging:
+      driver: none # Disable container logging
     container_name: app
     restart: always
     ports:
