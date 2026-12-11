@@ -8,11 +8,11 @@ var http = ""
 
 if (!prod) {
   console.log("Development Mode")
-  domain = window.location.host.toString()
+  domain = "localhost:" + window.location.port.toString()
   http = "http"
 } else {
   console.log("Production Mode")
-  domain = window.location.host.toString()
+  domain = "anarchychats.com"
   http = "https"
 }
   
