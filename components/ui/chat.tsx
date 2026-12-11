@@ -257,7 +257,8 @@ export default function Chat({
                 >
                   {message.username}
                 </p>
-                <p className="chat-message">: {message.message}</p>
+                <p className="chat-message">:&nbsp;</p>
+                <p className="chat-message">{message.message}</p>
               </li>
             ))} 
           </div>
