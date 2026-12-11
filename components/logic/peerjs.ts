@@ -13,7 +13,7 @@ if (!prod) {
   secure = false
 } else {
   console.log("PEERJS: Production Mode")
-  host = "staging-peer." + window.location.host
+  host = "peer-" + window.location.host
   port = 443
   secure = true
 }
