@@ -15,13 +15,13 @@
   right: -100%;
   width: calc(100% - 50px);
   height: calc(100% - 50px);
-  opacity: 0;
+  opacity: 0 !important;
   transition: right 0.75s ease, opacity 0.2s ease;
 }
 
 .chat-page.active {
   right: 0px;
-  opacity: 1;
+  opacity: 1 !important;
   transition: right 0.3s ease, opacity 0.5s ease 0.1s;
 }
 
