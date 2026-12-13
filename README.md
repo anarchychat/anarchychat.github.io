@@ -1,12 +1,14 @@
 # Anarchychat
 ![Image 1](images/game.png)
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
-
-## Getting Started
-
-```bash
-npm run dev
+# Install
+```
+$ git clone --branch docker https://github.com/anarchychat/anarchychat.github.io
+$ cd anarchychat.github.io
+$ docker compose up -d
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+# Update
+```
+$ docker compose build app --no-cache && docker compose up -d
+```
