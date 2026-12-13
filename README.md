@@ -21,4 +21,5 @@ $ docker compose build app --no-cache && docker compose up -d
 
 # Architecture
 Using PeerJS, TypeScript, NextJS, CSS, MySQL and Socket.IO. No third party services required.
+
 Using Docker with a web app in a Docker from Scratch container, read-only and secrets.
