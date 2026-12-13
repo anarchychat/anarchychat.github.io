@@ -5,6 +5,12 @@
 ```
 $ git clone --branch docker https://github.com/anarchychat/anarchychat.github.io
 $ cd anarchychat.github.io
+
+# Make these files: 
+# - ./docker/db/draw-password.txt
+# - ./docker/db/chat-password.txt
+# - ./docker/db/root-password.txt
+
 $ docker compose up -d
 ```
 
