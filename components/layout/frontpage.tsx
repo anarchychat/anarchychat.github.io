@@ -495,13 +495,22 @@ export default function FrontPage() {
   return (
     <>
       {bgInput ? (
-        <video 
-          className="video-background" 
-          autoPlay={true} 
-          loop={true} 
-          style={{ 'opacity': '0.6' }}
-          src={bgInput}
-        ></video>
+        <div
+          dangerouslySetInnerHTML={{
+          __html: `
+          <video 
+            class="video-background" 
+            autoPlay
+            loop
+            muted
+            playsinline
+            style="opacity: 0.6"
+            src=${bgInput}
+          >
+          </video>
+          `
+          }}
+        />
       ):(<></>)
       }
       <div className="main" id="gridLayer">
