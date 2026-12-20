@@ -76,4 +76,4 @@ ENV NODE_ENV=production \
 
 USER 10001:10001
 
-ENTRYPOINT ["/usr/local/bin/node", "/app/node_modules/tsx/dist/cli.mjs", "/app/docker-entrypoint.ts"]
+ENTRYPOINT ["/usr/local/bin/node", "/app/node_modules/tsx/dist/cli.mjs", "/app/launch-scripts/docker-entrypoint.ts"]
